@@ -62,6 +62,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(-
 .panel h3 { margin: 0 0 10px; font: 700 1.1rem/1.1 var(--f-display); letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
 .step-no { display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-size: 0.9em; }
 .muted { color: var(--muted); }
+[hidden] { display: none !important; }
 
 .skin-step { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 24px; align-items: start; }
 .skin-step ol { margin: 0; padding-left: 1.3em; }
@@ -716,19 +717,54 @@ details[open] summary { margin-bottom: 8px; }
 
 
 /* =====================================================================
-   12. HP BAR WIDTHS
-   How full an HP bar is. Pick the class on the fill:
-   current HP ÷ max HP × 100, rounded. 315 of 315 → pkb-w100,
-   202 of 315 → pkb-w64, 0 → pkb-w0.
-   (AO3 doesn't allow per-element styles, so we need one class per size.)
+   12. FICTION.LIVE
+   The same stylesheet works on fiction.live: paste it into your story's
+   CSS page (your story's address with /css at the end; scripting must
+   be on in Story Settings). Use the builder's "Copy the story CSS",
+   which leaves out these comments: fiction.live mangles anything in
+   them that looks like HTML.
+   Fiction.live's editor breaks tables apart, so a battle made for
+   fiction.live builds its rows from divs instead, and has pkb-fl on
+   the frame:
+     <div class="pkb-battle pkb-fl"> ...
+     <div class="pkb-field"><div class="pkb-row pkb-opp pkb-n1"><div class="pkb-cell pkb-boxes"> ...
+   Any part that holds other parts (like the HP bar) is a div there too,
+   since the editor splits a span that holds other spans. So are Poke
+   Balls, tags and lines of text: the editor merges identical spans that
+   sit side by side into one.
+   When an update is posted, fiction.live puts every picture in a
+   <figure> of its own and drops its width, so sprite sizes come from
+   a pkb-iw class (section 13) instead. These rules make that version
+   look the same as the table one.
    ===================================================================== */
+/* A row of the top bar: names on the left, badges on the right. */
+.pkb-head .pkb-row { display: flex; align-items: center; }
+.pkb-head .pkb-cell { flex: 1 1 auto; padding: 0.1em 0.3em 0.4em; text-align: left; }
+.pkb-head .pkb-cell + .pkb-cell { text-align: right; }
+/* A row of the field: two halves of equal width. */
+.pkb-field .pkb-row { display: flex; align-items: flex-end; }
+.pkb-field .pkb-cell { flex: 1 1 0; min-width: 0; padding: 0.45em 0.55em; }
+.pkb-opp .pkb-boxes.pkb-cell { align-self: flex-start; }
+.pkb-opp .pkb-sprites.pkb-cell { padding-top: 1em; }
+.pkb-me .pkb-sprites.pkb-cell { padding-top: 0.2em; }
+/* The move panel: two moves to a row. */
+.pkb-moves .pkb-row { display: flex; }
+.pkb-moves .pkb-cell { flex: 1 1 0; min-width: 0; padding: 0.15em; }
+/* The editor wraps loose text and small parts in paragraphs. This makes
+   the paragraphs invisible to the layout. */
+.pkb-fl p { display: contents; }
+/* Fiction.live centres each <figure> with space around it. Undo that,
+   so sprites stand on their platforms as they do on AO3. (Repeating
+   pkb-fl makes these rules outrank fiction.live's own.) */
+.pkb-battle.pkb-fl figure { display: block; width: auto; margin: 0; padding: 0; text-align: inherit; }
+.pkb-battle.pkb-fl.pkb-fl img { display: block; height: auto; margin: 0 auto; max-width: 100%; }
 </script>
 
 <div class="page">
   <header class="top">
     <div>
       <h1>Battle Screen <span>Builder</span></h1>
-      <p>Build a Pokémon battle screen for your AO3 fic by clicking and typing. No code to write: copy the result into your chapter.</p>
+      <p>Build a Pokémon battle screen for your AO3 or fiction.live story by clicking and typing. No code to write: copy the result into your chapter.</p>
     </div>
     <div class="top-actions">
       <button type="button" class="btn-ghost" id="example-btn">Load the example battle</button>
@@ -737,21 +773,32 @@ details[open] summary { margin-bottom: 8px; }
   </header>
 
   <section class="panel" aria-labelledby="skin-h">
-    <h2 id="skin-h"><span class="step-no">1</span> Install the Work Skin (once)</h2>
+    <h2 id="skin-h"><span class="step-no">1</span> <span class="site-ao3">Install the Work Skin (once)</span><span class="site-fl">Add the story CSS (once)</span></h2>
+    <div class="field"><span class="legend">Where you’re posting</span>
+      <div class="seg" role="radiogroup" aria-label="Where you’re posting">
+        <label><input type="radio" name="site" id="site-ao3" value="ao3"><span>AO3</span></label>
+        <label><input type="radio" name="site" id="site-fl" value="fl"><span>Fiction.live</span></label>
+      </div>
+    </div>
     <div class="skin-step">
-      <ol>
+      <ol class="site-ao3">
         <li>On AO3, go to <b>Dashboard → Skins → My Work Skins → Create Work Skin</b>.</li>
         <li>Give it any title, paste the Work Skin into the <b>CSS</b> box, and submit.</li>
         <li>On your fic's <b>Edit</b> page, pick it under <b>Select Work Skin</b> and post.</li>
       </ol>
+      <ol class="site-fl">
+        <li>In your story's <b>Story Settings</b>, turn on <b>scripting</b>. Fiction.live only uses a story's CSS while scripting is on.</li>
+        <li>Open your story's CSS page: add <b>/css</b> to the end of the story's address, like <b>fiction.live/stories/Your-Story/abc123/css</b>.</li>
+        <li>Paste the stylesheet into the <b>css</b> box. It saves by itself.</li>
+      </ol>
       <div class="actions">
-        <button type="button" class="btn" id="copy-skin">Copy the Work Skin</button>
+        <button type="button" class="btn" id="copy-skin"><span class="site-ao3">Copy the Work Skin</span><span class="site-fl">Copy the story CSS</span></button>
         <span class="status" id="skin-status" aria-live="polite"></span>
       </div>
     </div>
     <details>
-      <summary>Show the Work Skin code</summary>
-      <textarea class="code" id="skin-out" readonly spellcheck="false" aria-label="Work Skin CSS"></textarea>
+      <summary><span class="site-ao3">Show the Work Skin code</span><span class="site-fl">Show the story CSS</span></summary>
+      <textarea class="code" id="skin-out" readonly spellcheck="false" aria-label="Stylesheet"></textarea>
     </details>
   </section>
 
@@ -857,9 +904,13 @@ details[open] summary { margin-bottom: 8px; }
 
     <section class="panel code-panel" aria-labelledby="code-h">
       <h2 id="code-h"><span class="step-no">3</span> Copy into your chapter</h2>
-      <ol>
+      <ol class="site-ao3">
         <li>In your chapter's editor on AO3, switch to <b>HTML</b> (not Rich Text).</li>
         <li>Paste the battle screen where you want it in the story, then preview or post.</li>
+      </ol>
+      <ol class="site-fl">
+        <li>In the update box under your story, click <b>Source</b> in the editor's toolbar.</li>
+        <li>Paste the battle screen, click <b>Source</b> again, then post the update.</li>
       </ol>
       <div class="code-bar">
         <button type="button" class="btn" id="copy-board">Copy battle code</button>
@@ -868,7 +919,7 @@ details[open] summary { margin-bottom: 8px; }
       <textarea class="code" id="board-out" readonly spellcheck="false" aria-label="Battle code for AO3"></textarea>
       <details id="load-box">
         <summary>Edit a battle you made before</summary>
-        <p class="hint" style="margin-bottom:8px">Paste a battle screen's code here (for example, copied back out of your chapter's HTML) to keep editing it, such as for the next turn.</p>
+        <p class="hint" style="margin-bottom:8px">Paste a battle screen's code here (for example, copied back out of your chapter's HTML, or fiction.live's Source view) to keep editing it, such as for the next turn.</p>
         <textarea id="load-in" rows="5" spellcheck="false" aria-label="Battle code to load"></textarea>
         <div class="code-bar" style="margin-top:8px">
           <button type="button" class="btn" id="load-btn">Load this battle</button>
@@ -973,6 +1024,8 @@ details[open] summary { margin-bottom: 8px; }
     m.sprite = url;
   }
   function spriteWidth(m, side) { return Math.max(24, Math.round((m.spriteW || 96) * SCALE[side] * (m.size || 100) / 100)); }
+  /* The same width in half-letters (8 pixels at normal text size), for the pkb-iw class. */
+  function sizeClass(m, side) { return Math.max(2, Math.min(48, Math.round(spriteWidth(m, side) / 8))); }
 
   /* ---------- Helpers ---------- */
   function monAt(key, s) { s = s || state; var p = String(key || "").split("-"), t = s[p[0]]; return t && t.mons[+p[1]] || null; }
@@ -1056,6 +1109,7 @@ details[open] summary { margin-bottom: 8px; }
     if (fainted(m)) cls.push("pkb-fnt");
     if (m.target) cls.push("pkb-tgt");
     if (m.dex) cls.push("pkb-dex-" + m.dex);
+    if (m.sprite) cls.push("pkb-iw" + sizeClass(m, side));
     var L = ['<div class="' + cls.join(" ") + a.cls + '"' + a.attrs + ">"];
     if (m.target) L.push('<span class="pkb-mark">▼</span>');
     if (m.sprite) L.push('<img src="' + esc(m.sprite) + '" alt="' + esc(dispName(m)) + '" width="' + spriteWidth(m, side) + '">');
@@ -1140,7 +1194,9 @@ details[open] summary { margin-bottom: 8px; }
     var img = el.querySelector("img");
     if (img) {
       m.sprite = img.getAttribute("src") || ""; m.custom = true;
-      var w = +img.getAttribute("width"); if (w) { m.spriteW = Math.round(w / SCALE[side]); m.spriteFor = m.sprite; }
+      /* Fiction.live drops the width, so fall back on the pkb-iw class (in half-letters of 8 pixels). */
+      var w = +img.getAttribute("width") || +(classVal(el, "pkb-iw") || 0) * 8;
+      if (w) { m.spriteW = Math.round(w / SCALE[side]); m.spriteFor = m.sprite; }
     }
     var shown = "", pct = null;
     if (box) {
@@ -1202,7 +1258,7 @@ details[open] summary { margin-bottom: 8px; }
     s.fieldNote = notes.join(", ");
     var sc = classVal(b.querySelector(".pkb-scene"), "pkb-bg-"); if (sc) s.scene = sc;
     SIDES.forEach(function (side) {
-      var row = b.querySelector("tr.pkb-" + side); if (!row) return;
+      var row = b.querySelector(".pkb-field .pkb-" + side); if (!row) return;   /* a table row on AO3, a div on fiction.live */
       var boxes = row.querySelectorAll(".pkb-boxes .pkb-box"), bi = 0;
       var mons = Array.prototype.map.call(row.querySelectorAll(".pkb-sprites .pkb-mon"), function (el) {
         if (el.classList.contains("pkb-gone")) return newMon(side, true);
@@ -1228,6 +1284,53 @@ details[open] summary { margin-bottom: 8px; }
     return s;
   }
 
+  /* ---------- Fiction.live ---------- */
+  /* Fiction.live's editor (CKEditor) squashes parts together inside table cells, breaks apart a
+     span that holds other spans, and merges identical spans that sit side by side into one (six
+     Poké Balls would become one). So a battle for fiction.live builds its rows from divs
+     (pkb-row, pkb-cell) and turns those spans into divs. pkb-fl on the frame switches on the
+     matching rules (section 12 of the Work Skin). */
+  var FL_LEAVES = ".pkb-ball, .pkb-chip, .pkb-mv, .pkb-type, .pkb-badge, .pkb-line, .pkb-st";
+  function toFL(html) {
+    var doc = new DOMParser().parseFromString("<body>" + html + "</body>", "text/html");
+    function swap(el, tag, cls) {
+      var v = doc.createElement(tag);
+      Array.prototype.forEach.call(el.attributes, function (a) { v.setAttribute(a.name, a.value); });
+      if (cls) v.className = (cls + " " + v.className).trim();
+      while (el.firstChild) v.appendChild(el.firstChild);
+      el.parentNode.replaceChild(v, el);
+      return v;
+    }
+    Array.prototype.forEach.call(doc.body.querySelectorAll("table"), function (tb) {
+      Array.prototype.forEach.call(tb.querySelectorAll("td"), function (td) { swap(td, "div", "pkb-cell"); });
+      Array.prototype.forEach.call(tb.querySelectorAll("tbody"), function (b) { while (b.firstChild) b.parentNode.insertBefore(b.firstChild, b); b.parentNode.removeChild(b); });
+      Array.prototype.forEach.call(tb.querySelectorAll("tr"), function (tr) { swap(tr, "div", "pkb-row"); });
+      swap(tb, "div");
+    });
+    /* Innermost first, so nested holders are all caught. Every one of these already has its
+       own display rule in the skin, so becoming a div doesn't change how it looks. */
+    var spans = Array.prototype.filter.call(doc.body.querySelectorAll("span"), function (s) { return s.children.length || s.matches(FL_LEAVES); });
+    spans.reverse().forEach(function (s) { swap(s, "div"); });
+    Array.prototype.forEach.call(doc.body.querySelectorAll(".pkb-battle, .pkb-log"), function (el) { el.classList.add("pkb-fl"); });
+    return doc.body.innerHTML.replace(/></g, ">\n<").replace(/\n{2,}/g, "\n");
+  }
+  var SITE_KEY = "pkb-battle-builder-site", site = "ao3";
+  try { if (localStorage.getItem(SITE_KEY) === "fl") site = "fl"; } catch (e) { /* storage unavailable */ }
+  /* Fiction.live runs a story's CSS through an HTML cleaner: it deletes anything that looks like
+     a tag (the Work Skin's comments show HTML examples) and turns ">" into "&gt;". So its copy has
+     no comments and no ">". */
+  function flCSS(css) {
+    return css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s*>\s*/g, " ").replace(/[ \t]+\n/g, "\n").replace(/\n{2,}/g, "\n").trim() + "\n";
+  }
+  function forSite(html) { return site === "fl" ? toFL(html) : html; }
+  function skinCode() { return site === "fl" ? flCSS(RAW_SKIN) : RAW_SKIN; }
+  /* Shows the steps for the site being posted to. */
+  function syncSite() {
+    $("#site-" + site).checked = true;
+    Array.prototype.forEach.call(document.querySelectorAll(".site-ao3, .site-fl"), function (el) { el.hidden = !el.classList.contains("site-" + site); });
+    $("#skin-out").value = skinCode();
+  }
+
   /* ---------- State, saving ---------- */
   var KEY = "pkb-battle-builder-v1";
   var state, sel = null, lookupMsg = "", lastResults = [], moveMsg = "", learnsets = {};
@@ -1238,9 +1341,10 @@ details[open] summary { margin-bottom: 8px; }
   /* ---------- Rendering ---------- */
   var preview = $("#preview"), boardOut = $("#board-out"), editor = $("#mon-editor");
   function render() {
-    preview.innerHTML = boardHTML(true, sel);
-    boardOut.value = boardHTML(false);
-    $("#log-preview").innerHTML = logHTML();
+    /* The preview shows the same version readers get, so the fiction.live layout is checked too. */
+    preview.innerHTML = forSite(boardHTML(true, sel));
+    boardOut.value = forSite(boardHTML(false));
+    $("#log-preview").innerHTML = forSite(logHTML());
     SIDES.forEach(function (side) {
       $("#balls-" + side).innerHTML = state[side].party.map(function (b, i) {
         return '<button type="button" class="ball-btn b-' + b + '" data-ball="' + side + "-" + i + '" title="Pokémon ' + (i + 1) + ": " + BALL_NAME[b] + '" aria-label="Pokémon ' + (i + 1) + ": " + BALL_NAME[b] + '"></button>';
@@ -1734,26 +1838,57 @@ details[open] summary { margin-bottom: 8px; }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { flash(status, "Copied."); }, fallback);
     else fallback();
   }
-  /* The HP bar width classes are written out here instead of by hand: pkb-w0 … pkb-w100. */
-  var widthRules = [];
-  for (var w = 0; w <= 100; w += 5) {
-    var line = [];
-    for (var k = w; k < w + 5 && k <= 100; k++) line.push(".pkb-w" + k + " { width: " + k + "%; }");
-    widthRules.push(line.join(" "));
+  /* The size classes are written out here instead of by hand: sprite widths pkb-iw2 … pkb-iw48
+     and HP bar widths pkb-w0 … pkb-w100. */
+  function rulesBy5(from, to, rule) {
+    var out = [];
+    for (var w = from; w <= to; w += 5) {
+      var line = [];
+      for (var k = w; k < w + 5 && k <= to; k++) line.push(rule(k));
+      out.push(line.join(" "));
+    }
+    return out.join("\n");
   }
-  var RAW_SKIN = $("#skin-css").textContent.trim() + "\n" + widthRules.join("\n") + "\n";
-  $("#skin-out").value = RAW_SKIN;
+  var SIZE_RULES = [
+    "/* =====================================================================",
+    "   13. SPRITE SIZES",
+    "   How wide a sprite is drawn, in half-letters: pkb-iw18 = 9em (about",
+    "   144 pixels at normal text size). It goes on the pkb-mon box. On AO3",
+    "   the picture's width=\"...\" says the same; on fiction.live, which",
+    "   drops that number, only this class is left.",
+    "   ===================================================================== */",
+    rulesBy5(2, 48, function (k) { return ".pkb-iw" + k + " img { width: " + k / 2 + "em; }"; }),
+    "",
+    "",
+    "/* =====================================================================",
+    "   14. HP BAR WIDTHS",
+    "   How full an HP bar is. Pick the class on the fill:",
+    "   current HP ÷ max HP × 100, rounded. 315 of 315 → pkb-w100,",
+    "   202 of 315 → pkb-w64, 0 → pkb-w0.",
+    "   (AO3 doesn't allow per-element styles, so we need one class per size.)",
+    "   ===================================================================== */",
+    rulesBy5(0, 100, function (k) { return ".pkb-w" + k + " { width: " + k + "%; }"; })
+  ].join("\n");
+  var RAW_SKIN = $("#skin-css").textContent.trim() + "\n\n\n" + SIZE_RULES + "\n";
   $("#copy-skin").addEventListener("click", function () {
-    var d = $("#skin-out").closest("details"); copy(RAW_SKIN, d.open ? $("#skin-out") : null, $("#skin-status"));
+    var d = $("#skin-out").closest("details"); copy(skinCode(), d.open ? $("#skin-out") : null, $("#skin-status"));
   });
   $("#copy-board").addEventListener("click", function () { copy(boardOut.value, boardOut, $("#board-status")); });
-  $("#copy-log").addEventListener("click", function () { copy(logHTML(), null, $("#log-status")); });
+  $("#copy-log").addEventListener("click", function () { copy(forSite(logHTML()), null, $("#log-status")); });
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="site"]'), function (el) {
+    el.addEventListener("change", function () {
+      site = el.value; try { localStorage.setItem(SITE_KEY, site); } catch (e) { /* storage unavailable */ }
+      syncSite(); render();
+    });
+  });
 
   $("#load-btn").addEventListener("click", function () {
     var st = $("#load-status"), before = state;
     try {
       state = parseBoard($("#load-in").value);
       state.log = Object.assign({}, before.log, { target: state.log.target });   /* keep the log line you were writing */
+      /* Code copied back out of fiction.live switches the builder to fiction.live. */
+      if (/\bpkb-(fl|row|cell)\b/.test($("#load-in").value) && site !== "fl") { site = "fl"; try { localStorage.setItem(SITE_KEY, site); } catch (e) { /* storage unavailable */ } syncSite(); }
       sel = null; lookupMsg = ""; fillInputs(); render(); renderEditor();
       st.className = "hint ok"; st.textContent = "Loaded. Pokémon without an info panel keep their name, level and HP, but not their types, ability or moves.";
     } catch (e) {
@@ -1782,7 +1917,7 @@ details[open] summary { margin-bottom: 8px; }
   logStyle.textContent = scoped.replace(/#workskin /g, "#workskin-log ");
   document.head.appendChild(logStyle);
 
-  fillInputs(); render(); renderEditor();
+  syncSite(); fillInputs(); render(); renderEditor();
 })();
 </script>
 

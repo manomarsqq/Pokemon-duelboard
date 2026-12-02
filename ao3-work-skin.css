@@ -1,0 +1,601 @@
+/* =====================================================================
+   POKEMON BATTLE SCREEN — AO3 Work Skin
+
+   HOW TO INSTALL
+   AO3 Dashboard → Skins → My Work Skins → Create Work Skin, paste this
+   whole file, save. Then on your work's Edit page pick it under
+   "Select Work Skin". AO3 quietly adds "#workskin" in front of every
+   rule, so these styles only ever touch your own story.
+
+   HOW TO READ THIS FILE (a 30-second CSS primer)
+   - Anything between slash-star and star-slash, like this text, is a
+     comment. The browser ignores it; it's only here for you.
+   - A rule looks like:   .pkb-box { color: red; }
+       .pkb-box    = "every element whose class is pkb-box"
+                     (in the HTML that's  class="pkb-box")
+       { ... }     = the list of looks to give those elements
+       color: red; = one look: a "property" and its "value"
+   - ".pkb-me .pkb-box" (two names with a space) means "a pkb-box that
+     sits INSIDE a pkb-me". ".pkb-box.pkb-tgt" (no space) means "one
+     element that has BOTH classes".
+   - Every class here starts with "pkb-" so it can't clash with AO3's
+     own class names.
+
+   UNITS: em = one letter-height, so the whole screen grows and shrinks
+   with the reader's text size. % = a share of the space available.
+   px = a fixed screen pixel, used only for thin lines.
+
+   Many rules set "background" twice: first a plain colour, then a
+   gradient. Browsers use the last one they understand, so the plain
+   colour is a safety net.
+   ===================================================================== */
+
+
+/* =====================================================================
+   1. THE FRAME
+   The dark console-coloured box around everything. In the HTML it's the
+   outermost <div class="pkb-battle">.
+   ===================================================================== */
+.pkb-battle {
+  margin: 1.5em auto;               /* space above/below; "auto" centres it */
+  max-width: 40em;                  /* never wider than this on big screens */
+  padding: 0.45em;
+  background: #2b2f3a;
+  background: linear-gradient(#3a3f4d, #20232b);
+  border: 3px solid #14161c;
+  border-radius: 0.7em;
+  color: #fff;
+  font-family: "Trebuchet MS", "Segoe UI", Verdana, Arial, sans-serif;
+  line-height: 1.25;
+  text-align: left;
+  position: relative;               /* the hover info panels (section 9) are placed against this box */
+}
+
+/* AO3 sometimes slips extra line breaks (<br>) and paragraphs (<p>) into
+   pasted HTML. These rules make them harmless inside the battle screen
+   and the log box, so they can't break the layout. */
+.pkb-battle br, .pkb-log br { display: none; }
+.pkb-battle p, .pkb-log p { display: inline; margin: 0; padding: 0; }
+
+/* AO3 gives tables its own borders and backgrounds; switch those off. */
+.pkb-head, .pkb-field, .pkb-moves { margin: 0; border: none; background: none; }
+.pkb-head td, .pkb-field td, .pkb-moves td { border: none; background: none; }
+
+
+/* =====================================================================
+   2. TRAINER BARS AND PARTY BALLS
+   The opponent's name sits above the field, yours below it. Each has a
+   row of six Poke Balls, one per Pokemon in the party.
+   ===================================================================== */
+.pkb-head { width: 100%; border-collapse: collapse; border-spacing: 0; }
+.pkb-head td { padding: 0.1em 0.3em 0.4em; vertical-align: middle; text-align: left; }
+.pkb-head td + td { text-align: right; }          /* the second cell holds the badges, pushed right */
+.pkb-bar { padding: 0.4em 0.3em 0.1em; }
+
+.pkb-tname {
+  margin-right: 0.45em;
+  font-weight: bold;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-shadow: 1px 1px 0 #000;
+  vertical-align: middle;
+}
+.pkb-balls { display: inline-block; white-space: nowrap; vertical-align: middle; }
+
+/* One Poke Ball: red top, black band, white bottom, drawn with a gradient. */
+.pkb-ball {
+  display: inline-block;
+  width: 0.95em;
+  height: 0.95em;
+  margin-right: 0.12em;
+  overflow: hidden;
+  border: 1px solid #111;
+  border-radius: 50%;               /* turns the square into a circle */
+  background: #e8353a;
+  background: linear-gradient(#ee3b3b 0, #ee3b3b 43%, #222 43%, #222 57%, #fafafa 57%);
+  font-size: 0.9em;
+  line-height: 0.95em;
+  vertical-align: middle;
+}
+.pkb-ball-st { background: #f0a020; background: linear-gradient(#f0a020 0, #f0a020 43%, #222 43%, #222 57%, #fafafa 57%); }   /* has a status problem */
+.pkb-ball-fnt { background: #777; background: linear-gradient(#8a8a8a 0, #8a8a8a 43%, #333 43%, #333 57%, #b8b8b8 57%); opacity: 0.6; }  /* fainted */
+.pkb-ball-none { background: none; border: 1px dashed rgba(255, 255, 255, 0.45); }   /* no Pokemon in this slot */
+
+/* Badges on the right of the top bar: weather, terrain, field effects, turn. */
+.pkb-badge {
+  display: inline-block;
+  margin: 0.1em 0 0.1em 0.3em;
+  padding: 0.1em 0.55em;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 1em;
+  color: #fff;
+  font-size: 0.78em;
+  font-weight: bold;
+  white-space: nowrap;
+}
+.pkb-wx-sun { background: #d9822b; }
+.pkb-wx-rain { background: #3b6fc4; }
+.pkb-wx-sand { background: #a8834a; }
+.pkb-wx-snow, .pkb-wx-hail { background: #6f9cc4; }
+.pkb-wx-fog { background: #7d8088; }
+.pkb-wx-wind { background: #4a9a86; }
+.pkb-tr-electric { background: #d9b400; color: #222; }
+.pkb-tr-grassy { background: #3f9e4a; }
+.pkb-tr-misty { background: #d77fb8; }
+.pkb-tr-psychic { background: #9b4fc8; }
+.pkb-turn { background: #f1ecd8; border-color: #8a8a8a; color: #2f4fa8; }
+
+
+/* =====================================================================
+   3. THE FIELD
+   The battle scene. A <table> with two rows keeps everything in place
+   (AO3 leaves tables alone):
+     top row:    opponent's HP boxes (left)  | opponent's Pokemon (right)
+     bottom row: your Pokemon (left)         | your HP boxes (right)
+   ===================================================================== */
+
+/* Lets the field scroll sideways on very narrow phones instead of squashing. */
+.pkb-scroll { overflow: auto; }
+
+.pkb-scene {
+  min-width: 18em;                  /* below this the field scrolls sideways */
+  overflow: hidden;                 /* clips the corners of the weather layer */
+  border: 2px solid #111;
+  border-radius: 0.45em;
+  background: #9fd4ff;
+}
+.pkb-field { width: 100%; table-layout: fixed; border-collapse: collapse; border-spacing: 0; }
+.pkb-field td { width: 50%; padding: 0.45em 0.55em; }
+.pkb-opp .pkb-boxes { text-align: left; vertical-align: top; }
+.pkb-opp .pkb-sprites { text-align: right; vertical-align: bottom; padding-top: 1em; }
+.pkb-me .pkb-sprites { text-align: left; vertical-align: bottom; padding-top: 0.2em; }
+.pkb-me .pkb-boxes { text-align: right; vertical-align: bottom; }
+
+/* Backgrounds: sky at the top, ground below. Pick one class on pkb-scene. */
+.pkb-bg-grass { background: #9fd4ff; background: linear-gradient(#8ccbff, #def2ff 30%, #b5e08a 34%, #79bb55 70%, #5c9e40); }
+.pkb-bg-forest { background: #3f6b4a; background: linear-gradient(#2f5a3a, #7aa86c 30%, #4f8a3c 34%, #3a7030 70%, #264d1e); }
+.pkb-bg-cave { background: #4a3c2e; background: linear-gradient(#2a2420, #5e5040 30%, #7a6650 34%, #5f4c3a 70%, #3d3024); }
+.pkb-bg-water { background: #5aa0e0; background: linear-gradient(#8ccbff, #def2ff 30%, #62a8e6 34%, #2f74c0 70%, #1d4f90); }
+.pkb-bg-beach { background: #f0dc9c; background: linear-gradient(#8ccbff, #def2ff 26%, #4fa3e0 30%, #8cc8f0 40%, #f0dc9c 45%, #d8b86c); }
+.pkb-bg-snow { background: #eef4fb; background: linear-gradient(#b8cbe0, #eef4fb 30%, #f7fafd 34%, #dbe6f1 70%, #b9cadc); }
+.pkb-bg-desert { background: #e8c48a; background: linear-gradient(#f2b766, #ffe6b8 30%, #ecc993 34%, #d5a66a 70%, #b98a50); }
+.pkb-bg-night { background: #1c2850; background: linear-gradient(#0b1230, #2a3a6e 30%, #2f5a3a 34%, #234a2c 70%, #14301a); }
+.pkb-bg-gym { background: #c9d0dc; background: linear-gradient(#aeb7c6, #eef1f6 30%, #c3cad6 34%, #a5afbf 70%, #8590a3); }
+.pkb-bg-stadium { background: #5a7bc8; background: linear-gradient(#3f5fae, #a8c0f0 30%, #dfe6f2 34%, #b7c8e4 70%, #8ea4ca); }
+.pkb-bg-volcano { background: #5a2a1a; background: linear-gradient(#2a0a06, #8a2a14 30%, #6a3420 34%, #4a2214 70%, #2a120a); }
+
+/* Weather tints, laid over the scene. Put one class on the pkb-field table
+   (".pkb-field.pkb-sky-rain" = the field table when it also has pkb-sky-rain). */
+.pkb-field.pkb-sky-sun { background: rgba(255, 210, 110, 0.2); background: radial-gradient(circle at 88% 0%, rgba(255, 236, 140, 0.75), rgba(255, 200, 90, 0.12) 60%); }
+.pkb-field.pkb-sky-rain { background: rgba(30, 60, 120, 0.2); background: repeating-linear-gradient(105deg, rgba(30, 60, 120, 0.18) 0, rgba(30, 60, 120, 0.18) 9px, rgba(215, 230, 255, 0.55) 10px, rgba(30, 60, 120, 0.18) 11px); }
+.pkb-field.pkb-sky-sand { background: rgba(200, 150, 70, 0.35); background: repeating-linear-gradient(170deg, rgba(196, 146, 70, 0.32) 0, rgba(196, 146, 70, 0.32) 6px, rgba(235, 200, 140, 0.5) 8px, rgba(196, 146, 70, 0.32) 10px); }
+.pkb-field.pkb-sky-snow, .pkb-field.pkb-sky-hail { background: rgba(255, 255, 255, 0.28); background: repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.2) 0, rgba(255, 255, 255, 0.2) 12px, rgba(255, 255, 255, 0.7) 13px, rgba(255, 255, 255, 0.2) 15px); }
+.pkb-field.pkb-sky-fog { background: rgba(225, 225, 230, 0.5); }
+.pkb-field.pkb-sky-wind { background: rgba(200, 240, 230, 0.15); background: repeating-linear-gradient(178deg, rgba(200, 240, 230, 0.1) 0, rgba(200, 240, 230, 0.1) 14px, rgba(255, 255, 255, 0.45) 15px, rgba(200, 240, 230, 0.1) 16px); }
+
+
+/* =====================================================================
+   4. POKEMON ON THE FIELD
+   Each Pokemon is a pkb-mon box holding its sprite (an <img>) and the
+   oval platform (pkb-base) it stands on. The row's class says how many
+   share the side, so two or three shrink to fit:
+   pkb-n1 = one Pokemon, pkb-n2 = two, pkb-n3 = three.
+   ===================================================================== */
+.pkb-mon {
+  display: inline-block;            /* side by side in doubles */
+  max-width: 92%;
+  margin: 0 0.15em;
+  vertical-align: bottom;
+  text-align: center;
+  cursor: pointer;                  /* tells phones the Pokemon can be tapped (section 9) */
+}
+.pkb-n2 .pkb-mon { max-width: 46%; }
+.pkb-n3 .pkb-mon { max-width: 30%; }
+
+/* The sprite. Its size comes from the width="..." number in the HTML;
+   max-width stops it spilling out on small screens. */
+.pkb-mon img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  position: relative;               /* lets z-index lift it above the platform */
+  z-index: 1;
+}
+
+/* The oval platform. The negative top margin tucks it under the feet. */
+.pkb-base {
+  display: block;
+  min-width: 4em;
+  height: 1.3em;
+  margin: -1.15em auto 0;
+  background: rgba(255, 255, 255, 0.32);
+  border: 2px solid rgba(0, 0, 0, 0.14);
+  border-radius: 50%;
+  font-size: 1em;
+  line-height: 1;
+}
+.pkb-bg-night .pkb-base, .pkb-bg-cave .pkb-base, .pkb-bg-volcano .pkb-base { background: rgba(255, 255, 255, 0.14); }
+
+/* Stand-in when a Pokemon has no picture: a grey circle with "?". */
+.pkb-nosprite {
+  display: block;
+  width: 3.4em;
+  height: 3.4em;
+  margin: 0 auto 0.4em;
+  line-height: 3.4em;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 50%;
+  color: #fff;
+  font-size: 1.4em;
+  font-weight: bold;
+  position: relative;
+  z-index: 1;
+}
+
+/* A fainted Pokemon fades out. */
+.pkb-fnt img, .pkb-fnt .pkb-nosprite { opacity: 0.22; }
+
+/* An empty slot (a Pokemon left the field): keeps the space, shows nothing. */
+.pkb-gone { width: 5em; visibility: hidden; cursor: default; }
+
+/* The gold arrow over a targeted Pokemon. */
+.pkb-mark {
+  display: block;
+  color: #ffd84a;
+  font-size: 1.3em;
+  line-height: 1;
+  text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
+}
+
+
+/* =====================================================================
+   5. HP BOXES
+   The cream boxes with name, level, HP bar and status.
+   ===================================================================== */
+.pkb-box {
+  display: block;
+  width: 13em;
+  max-width: 85%;                   /* leaves room for the padding and border on narrow phones */
+  margin: 0 0 0.4em;
+  padding: 0.3em 0.55em 0.4em;
+  background: #f4f0de;
+  background: linear-gradient(#fffdf2, #e4dec4);
+  border: 2px solid #3a3a3a;
+  border-radius: 0.25em 1.1em 0.25em 1.1em;   /* top-left, top-right, bottom-right, bottom-left */
+  box-shadow: 0 0.15em 0.3em rgba(0, 0, 0, 0.4);
+  color: #303030;
+  text-align: left;
+}
+/* Your boxes hug the right edge and lean the other way. */
+.pkb-me .pkb-box { margin: 0.4em 0 0 auto; border-radius: 1.1em 0.25em 1.1em 0.25em; }
+
+/* Name line. The level floats to the right end. */
+.pkb-nm { display: block; overflow: hidden; white-space: nowrap; font-weight: bold; }
+.pkb-lv { float: right; margin-left: 0.4em; font-size: 0.85em; line-height: 1.45; }
+.pkb-g-m { color: #2f6fd8; }        /* ♂ in blue */
+.pkb-g-f { color: #e0457a; }        /* ♀ in pink */
+
+/* The HP bar: a dark strip holding the orange "HP" tag and the track. */
+.pkb-hp {
+  display: block;
+  margin-top: 0.2em;
+  padding: 0.15em 0.2em;
+  background: #4a4a4a;
+  border-radius: 0.3em;
+  line-height: 1;
+}
+.pkb-hptag { float: left; color: #f8b830; font-size: 0.68em; font-weight: bold; line-height: 7px; }
+.pkb-track { display: block; height: 7px; margin-left: 1.6em; overflow: hidden; background: #2a2a2a; border: 1px solid #ddd; border-radius: 4px; }
+/* The coloured fill. Its colour class: hi = over half, mid = up to half, low = a fifth or less. */
+.pkb-fill { display: block; height: 7px; font-size: 0; line-height: 0; }
+.pkb-hp-hi { background: #3cd24c; background: linear-gradient(#78f882, #36bf46); }
+.pkb-hp-mid { background: #f8c820; background: linear-gradient(#ffe066, #e8b210); }
+.pkb-hp-low { background: #f04030; background: linear-gradient(#ff7a6a, #d82a1e); }
+
+/* Second line: status tag on the left, HP numbers on the right. */
+.pkb-row2 { display: block; margin-top: 0.2em; text-align: right; }
+.pkb-hpn { font-weight: bold; letter-spacing: 0.04em; }
+
+/* Status tags. */
+.pkb-st {
+  display: inline-block;
+  float: left;
+  margin-top: 0.1em;
+  padding: 0 0.35em;
+  border-radius: 0.25em;
+  color: #fff;
+  font-size: 0.72em;
+  font-weight: bold;
+  line-height: 1.4;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.4);
+}
+.pkb-st-par { background: #c9a400; }
+.pkb-st-brn { background: #e0592a; }
+.pkb-st-psn { background: #a040a0; }
+.pkb-st-tox { background: #6e2384; }
+.pkb-st-slp { background: #8a8a8a; }
+.pkb-st-frz { background: #3fa6d4; }
+.pkb-st-fnt { background: #555; }
+/* Inside the info panel the tag sits in the line instead of floating. */
+.pkb-sum .pkb-st { float: none; margin: 0 0 0 0.3em; vertical-align: middle; }
+
+/* Stat changes and effects under the bar ("Atk +2", "Confused"). */
+.pkb-chips { display: block; margin-top: 0.15em; }
+.pkb-chip {
+  display: inline-block;
+  margin: 0.15em 0.2em 0 0;
+  padding: 0 0.4em;
+  background: #5a6070;
+  border-radius: 0.6em;
+  color: #fff;
+  font-size: 0.7em;
+  font-weight: bold;
+  line-height: 1.5;
+}
+.pkb-chip-up { background: #d9532b; }     /* a stat went up */
+.pkb-chip-down { background: #3a6fd0; }   /* a stat went down */
+
+/* A targeted Pokemon's box gets a gold edge. */
+.pkb-box.pkb-tgt { border-color: #c08a00; box-shadow: 0 0 0 0.15em #ffd84a, 0 0.15em 0.3em rgba(0, 0, 0, 0.4); }
+
+
+/* =====================================================================
+   6. MESSAGE BOX
+   The text box under the field ("What will Pikachu do?").
+   Each pkb-line is one line of text.
+   ===================================================================== */
+.pkb-msg {
+  display: block;
+  min-height: 2.7em;
+  margin: 0.45em 0 0;
+  padding: 0.55em 0.85em;
+  background: #fafafa;
+  border: 3px solid #5d7ab8;
+  border-radius: 0.45em;
+  box-shadow: inset 0 0 0 2px #c8d4ee;
+  color: #383838;
+  font-size: 1.05em;
+  font-weight: bold;
+  line-height: 1.35;
+  text-shadow: 1px 1px 0 #d8d8d0;
+}
+.pkb-line { display: block; }
+
+
+/* =====================================================================
+   7. MOVE PANEL (optional)
+   Four move buttons in a 2 × 2 table, coloured by type (section 10).
+   ===================================================================== */
+.pkb-moves { width: 100%; margin-top: 0.3em; table-layout: fixed; border-collapse: separate; border-spacing: 0.3em 0.3em; }
+.pkb-moves td { width: 50%; padding: 0; }
+.pkb-move {
+  display: block;
+  padding: 0.3em 0.6em 0.35em;
+  background: #888;
+  border: 2px solid rgba(0, 0, 0, 0.35);
+  border-radius: 0.5em;
+  box-shadow: inset 0 -0.2em 0 rgba(0, 0, 0, 0.18);
+  color: #fff;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.55);
+}
+.pkb-mname { display: block; overflow: hidden; white-space: nowrap; font-weight: bold; }
+.pkb-minfo { display: block; overflow: hidden; font-size: 0.74em; }
+.pkb-mtype { float: left; letter-spacing: 0.05em; text-transform: uppercase; }
+.pkb-mpp { float: right; }
+.pkb-move-sel { border-color: #ffd84a; box-shadow: 0 0 0 0.15em #ffd84a, inset 0 -0.2em 0 rgba(0, 0, 0, 0.18); }  /* the chosen move */
+.pkb-move-out { opacity: 0.5; }     /* no PP left */
+.pkb-move-none { background: rgba(255, 255, 255, 0.08); border: 2px dashed rgba(255, 255, 255, 0.3); box-shadow: none; color: rgba(255, 255, 255, 0.5); }
+
+
+/* =====================================================================
+   8. INFO PANEL PARTS
+   What the hover panel (section 9) is made of.
+   ===================================================================== */
+.pkb-sum-head { display: block; font-size: 1.15em; font-weight: bold; }
+.pkb-sum-name { color: #ffe14d; text-shadow: 1px 1px 0 #000; }
+.pkb-sum-lv { margin-right: 0.3em; font-size: 0.8em; }
+.pkb-sum-sp { display: block; color: #b9c6e4; font-size: 0.85em; }   /* species, when the Pokemon has a nickname */
+.pkb-sum-line { display: block; }
+.pkb-k { margin-right: 0.25em; color: #9fd0ff; font-size: 0.78em; font-weight: bold; letter-spacing: 0.04em; text-transform: uppercase; }
+.pkb-item { margin-left: 0.2em; }
+.pkb-sum-moves { display: block; margin-top: 0.15em; }
+.pkb-sum-text { display: block; margin-top: 0.3em; font-style: italic; }
+
+/* Type badges ("Dragon") and the move chips in the panel. */
+.pkb-type, .pkb-mv {
+  display: inline-block;
+  margin: 0.15em 0.2em 0 0;
+  padding: 0.05em 0.5em;
+  background: #888;
+  border-radius: 0.5em;
+  color: #fff;
+  font-size: 0.72em;
+  font-weight: bold;
+  letter-spacing: 0.03em;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.45);
+  vertical-align: middle;
+}
+.pkb-type { text-transform: uppercase; }
+.pkb-mv { font-size: 0.85em; letter-spacing: 0; }
+
+
+/* =====================================================================
+   9. HOVER INFO PANELS (optional)
+   AO3 doesn't allow scripts, so each Pokemon carries its own hidden info
+   panel (pkb-sum) inside its pkb-mon box. Pointing at the Pokemon (or
+   tapping it on a phone) shows the panel laid over the message box at
+   the bottom. Move away and it hides again.
+   ===================================================================== */
+.pkb-sum {
+  display: none;                    /* hidden until its Pokemon is pointed at */
+  position: absolute;               /* placed against the whole frame (.pkb-battle) */
+  left: 0.45em;
+  right: 0.45em;
+  bottom: 0.45em;
+  min-height: 3em;                  /* tall enough to cover the message box */
+  z-index: 9;
+  padding: 0.45em 0.8em 0.55em;
+  background: #1f2b44;
+  background: linear-gradient(#2b3b5e, #18223a);
+  border: 3px solid #ffd84a;
+  border-radius: 0.45em;
+  box-shadow: 0 0.2em 0.8em rgba(0, 0, 0, 0.5);
+  color: #f2f2f2;
+  font-size: 1em;
+  font-weight: normal;
+  line-height: 1.35;
+  text-align: left;
+  text-shadow: none;
+  cursor: default;
+}
+/* With the move panel showing, the info panel grows to cover it too. */
+.pkb-with-moves .pkb-sum { min-height: 9.9em; }
+/* The trigger: pointing at a Pokemon shows the panel inside it. */
+.pkb-mon:hover .pkb-sum { display: block; }
+
+
+/* =====================================================================
+   10. TYPE COLOURS
+   Used on move buttons, move chips and type badges, e.g. class="pkb-move pkb-t-fire".
+   Light colours get dark text so they stay readable.
+   ===================================================================== */
+.pkb-t-normal { background: #9a9a6e; }
+.pkb-t-fire { background: #ee8130; }
+.pkb-t-water { background: #5a8ae8; }
+.pkb-t-electric { background: #f2c824; color: #2a2a2a; text-shadow: none; }
+.pkb-t-grass { background: #66b83c; }
+.pkb-t-ice { background: #7fcfcb; color: #1e3a3a; text-shadow: none; }
+.pkb-t-fighting { background: #c22e28; }
+.pkb-t-poison { background: #a33ea1; }
+.pkb-t-ground { background: #d6b25a; color: #3a2a0a; text-shadow: none; }
+.pkb-t-flying { background: #8f7ae8; }
+.pkb-t-psychic { background: #f04f80; }
+.pkb-t-bug { background: #96a816; }
+.pkb-t-rock { background: #b0992e; }
+.pkb-t-ghost { background: #705898; }
+.pkb-t-dragon { background: #6038f0; }
+.pkb-t-dark { background: #5e4a3e; }
+.pkb-t-steel { background: #a8a8c4; color: #23233a; text-shadow: none; }
+.pkb-t-fairy { background: #d685ad; }
+
+
+/* =====================================================================
+   11. BATTLE LOG LINE
+   A message box for the story between screens: who used what, how
+   effective it was, and the HP change. pkb-delta is the red "−88";
+   add pkb-log-heal to the box to make it green for healing.
+   ===================================================================== */
+.pkb-log {
+  display: block;
+  max-width: 40em;
+  margin: 1em auto;
+  padding: 0.5em 0.85em;
+  background: #fafafa;
+  border: 3px solid #5d7ab8;
+  border-radius: 0.45em;
+  box-shadow: inset 0 0 0 2px #c8d4ee;
+  color: #383838;
+  font-family: "Trebuchet MS", "Segoe UI", Verdana, Arial, sans-serif;
+  font-weight: bold;
+  line-height: 1.4;
+  text-align: left;
+  text-shadow: 1px 1px 0 #d8d8d0;
+}
+.pkb-log-hp { display: block; margin-top: 0.3em; padding-top: 0.3em; border-top: 1px dashed #b8c4dc; color: #555; font-size: 0.9em; }
+.pkb-delta { margin-left: 0.4em; color: #d0342c; }
+.pkb-log-heal .pkb-delta { color: #1f9a3a; }
+
+
+/* =====================================================================
+   12. FICTION.LIVE
+   The same stylesheet works on fiction.live: paste it into your story's
+   CSS page (your story's address with /css at the end; scripting must
+   be on in Story Settings). Use the builder's "Copy the story CSS",
+   which leaves out these comments: fiction.live mangles anything in
+   them that looks like HTML.
+   Fiction.live's editor breaks tables apart, so a battle made for
+   fiction.live builds its rows from divs instead, and has pkb-fl on
+   the frame:
+     <div class="pkb-battle pkb-fl"> ...
+     <div class="pkb-field"><div class="pkb-row pkb-opp pkb-n1"><div class="pkb-cell pkb-boxes"> ...
+   Any part that holds other parts (like the HP bar) is a div there too,
+   since the editor splits a span that holds other spans. So are Poke
+   Balls, tags and lines of text: the editor merges identical spans that
+   sit side by side into one.
+   When an update is posted, fiction.live puts every picture in a
+   <figure> of its own and drops its width, so sprite sizes come from
+   a pkb-iw class (section 13) instead. These rules make that version
+   look the same as the table one.
+   ===================================================================== */
+/* A row of the top bar: names on the left, badges on the right. */
+.pkb-head .pkb-row { display: flex; align-items: center; }
+.pkb-head .pkb-cell { flex: 1 1 auto; padding: 0.1em 0.3em 0.4em; text-align: left; }
+.pkb-head .pkb-cell + .pkb-cell { text-align: right; }
+/* A row of the field: two halves of equal width. */
+.pkb-field .pkb-row { display: flex; align-items: flex-end; }
+.pkb-field .pkb-cell { flex: 1 1 0; min-width: 0; padding: 0.45em 0.55em; }
+.pkb-opp .pkb-boxes.pkb-cell { align-self: flex-start; }
+.pkb-opp .pkb-sprites.pkb-cell { padding-top: 1em; }
+.pkb-me .pkb-sprites.pkb-cell { padding-top: 0.2em; }
+/* The move panel: two moves to a row. */
+.pkb-moves .pkb-row { display: flex; }
+.pkb-moves .pkb-cell { flex: 1 1 0; min-width: 0; padding: 0.15em; }
+/* The editor wraps loose text and small parts in paragraphs. This makes
+   the paragraphs invisible to the layout. */
+.pkb-fl p { display: contents; }
+/* Fiction.live centres each <figure> with space around it. Undo that,
+   so sprites stand on their platforms as they do on AO3. (Repeating
+   pkb-fl makes these rules outrank fiction.live's own.) */
+.pkb-battle.pkb-fl figure { display: block; width: auto; margin: 0; padding: 0; text-align: inherit; }
+.pkb-battle.pkb-fl.pkb-fl img { display: block; height: auto; margin: 0 auto; max-width: 100%; }
+
+
+/* =====================================================================
+   13. SPRITE SIZES
+   How wide a sprite is drawn, in half-letters: pkb-iw18 = 9em (about
+   144 pixels at normal text size). It goes on the pkb-mon box. On AO3
+   the picture's width="..." says the same; on fiction.live, which
+   drops that number, only this class is left.
+   ===================================================================== */
+.pkb-iw2 img { width: 1em; } .pkb-iw3 img { width: 1.5em; } .pkb-iw4 img { width: 2em; } .pkb-iw5 img { width: 2.5em; } .pkb-iw6 img { width: 3em; }
+.pkb-iw7 img { width: 3.5em; } .pkb-iw8 img { width: 4em; } .pkb-iw9 img { width: 4.5em; } .pkb-iw10 img { width: 5em; } .pkb-iw11 img { width: 5.5em; }
+.pkb-iw12 img { width: 6em; } .pkb-iw13 img { width: 6.5em; } .pkb-iw14 img { width: 7em; } .pkb-iw15 img { width: 7.5em; } .pkb-iw16 img { width: 8em; }
+.pkb-iw17 img { width: 8.5em; } .pkb-iw18 img { width: 9em; } .pkb-iw19 img { width: 9.5em; } .pkb-iw20 img { width: 10em; } .pkb-iw21 img { width: 10.5em; }
+.pkb-iw22 img { width: 11em; } .pkb-iw23 img { width: 11.5em; } .pkb-iw24 img { width: 12em; } .pkb-iw25 img { width: 12.5em; } .pkb-iw26 img { width: 13em; }
+.pkb-iw27 img { width: 13.5em; } .pkb-iw28 img { width: 14em; } .pkb-iw29 img { width: 14.5em; } .pkb-iw30 img { width: 15em; } .pkb-iw31 img { width: 15.5em; }
+.pkb-iw32 img { width: 16em; } .pkb-iw33 img { width: 16.5em; } .pkb-iw34 img { width: 17em; } .pkb-iw35 img { width: 17.5em; } .pkb-iw36 img { width: 18em; }
+.pkb-iw37 img { width: 18.5em; } .pkb-iw38 img { width: 19em; } .pkb-iw39 img { width: 19.5em; } .pkb-iw40 img { width: 20em; } .pkb-iw41 img { width: 20.5em; }
+.pkb-iw42 img { width: 21em; } .pkb-iw43 img { width: 21.5em; } .pkb-iw44 img { width: 22em; } .pkb-iw45 img { width: 22.5em; } .pkb-iw46 img { width: 23em; }
+.pkb-iw47 img { width: 23.5em; } .pkb-iw48 img { width: 24em; }
+
+
+/* =====================================================================
+   14. HP BAR WIDTHS
+   How full an HP bar is. Pick the class on the fill:
+   current HP ÷ max HP × 100, rounded. 315 of 315 → pkb-w100,
+   202 of 315 → pkb-w64, 0 → pkb-w0.
+   (AO3 doesn't allow per-element styles, so we need one class per size.)
+   ===================================================================== */
+.pkb-w0 { width: 0%; } .pkb-w1 { width: 1%; } .pkb-w2 { width: 2%; } .pkb-w3 { width: 3%; } .pkb-w4 { width: 4%; }
+.pkb-w5 { width: 5%; } .pkb-w6 { width: 6%; } .pkb-w7 { width: 7%; } .pkb-w8 { width: 8%; } .pkb-w9 { width: 9%; }
+.pkb-w10 { width: 10%; } .pkb-w11 { width: 11%; } .pkb-w12 { width: 12%; } .pkb-w13 { width: 13%; } .pkb-w14 { width: 14%; }
+.pkb-w15 { width: 15%; } .pkb-w16 { width: 16%; } .pkb-w17 { width: 17%; } .pkb-w18 { width: 18%; } .pkb-w19 { width: 19%; }
+.pkb-w20 { width: 20%; } .pkb-w21 { width: 21%; } .pkb-w22 { width: 22%; } .pkb-w23 { width: 23%; } .pkb-w24 { width: 24%; }
+.pkb-w25 { width: 25%; } .pkb-w26 { width: 26%; } .pkb-w27 { width: 27%; } .pkb-w28 { width: 28%; } .pkb-w29 { width: 29%; }
+.pkb-w30 { width: 30%; } .pkb-w31 { width: 31%; } .pkb-w32 { width: 32%; } .pkb-w33 { width: 33%; } .pkb-w34 { width: 34%; }
+.pkb-w35 { width: 35%; } .pkb-w36 { width: 36%; } .pkb-w37 { width: 37%; } .pkb-w38 { width: 38%; } .pkb-w39 { width: 39%; }
+.pkb-w40 { width: 40%; } .pkb-w41 { width: 41%; } .pkb-w42 { width: 42%; } .pkb-w43 { width: 43%; } .pkb-w44 { width: 44%; }
+.pkb-w45 { width: 45%; } .pkb-w46 { width: 46%; } .pkb-w47 { width: 47%; } .pkb-w48 { width: 48%; } .pkb-w49 { width: 49%; }
+.pkb-w50 { width: 50%; } .pkb-w51 { width: 51%; } .pkb-w52 { width: 52%; } .pkb-w53 { width: 53%; } .pkb-w54 { width: 54%; }
+.pkb-w55 { width: 55%; } .pkb-w56 { width: 56%; } .pkb-w57 { width: 57%; } .pkb-w58 { width: 58%; } .pkb-w59 { width: 59%; }
+.pkb-w60 { width: 60%; } .pkb-w61 { width: 61%; } .pkb-w62 { width: 62%; } .pkb-w63 { width: 63%; } .pkb-w64 { width: 64%; }
+.pkb-w65 { width: 65%; } .pkb-w66 { width: 66%; } .pkb-w67 { width: 67%; } .pkb-w68 { width: 68%; } .pkb-w69 { width: 69%; }
+.pkb-w70 { width: 70%; } .pkb-w71 { width: 71%; } .pkb-w72 { width: 72%; } .pkb-w73 { width: 73%; } .pkb-w74 { width: 74%; }
+.pkb-w75 { width: 75%; } .pkb-w76 { width: 76%; } .pkb-w77 { width: 77%; } .pkb-w78 { width: 78%; } .pkb-w79 { width: 79%; }
+.pkb-w80 { width: 80%; } .pkb-w81 { width: 81%; } .pkb-w82 { width: 82%; } .pkb-w83 { width: 83%; } .pkb-w84 { width: 84%; }
+.pkb-w85 { width: 85%; } .pkb-w86 { width: 86%; } .pkb-w87 { width: 87%; } .pkb-w88 { width: 88%; } .pkb-w89 { width: 89%; }
+.pkb-w90 { width: 90%; } .pkb-w91 { width: 91%; } .pkb-w92 { width: 92%; } .pkb-w93 { width: 93%; } .pkb-w94 { width: 94%; }
+.pkb-w95 { width: 95%; } .pkb-w96 { width: 96%; } .pkb-w97 { width: 97%; } .pkb-w98 { width: 98%; } .pkb-w99 { width: 99%; }
+.pkb-w100 { width: 100%; }
