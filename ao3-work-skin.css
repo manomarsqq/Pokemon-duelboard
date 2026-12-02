@@ -434,7 +434,7 @@
   left: 0.45em;
   right: 0.45em;
   bottom: 0.45em;
-  min-height: 3em;                  /* tall enough to cover the message box */
+  min-height: 3.4em;                /* tall enough to cover the message box */
   z-index: 9;
   padding: 0.45em 0.8em 0.55em;
   background: #1f2b44;
@@ -451,7 +451,7 @@
   cursor: default;
 }
 /* With the move panel showing, the info panel grows to cover it too. */
-.pkb-with-moves .pkb-sum { min-height: 9.9em; }
+.pkb-with-moves .pkb-sum { min-height: 10.3em; }
 /* The trigger: pointing at a Pokemon shows the panel inside it. */
 .pkb-mon:hover .pkb-sum { display: block; }
 
